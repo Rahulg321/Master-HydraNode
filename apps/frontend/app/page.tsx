@@ -2,6 +2,12 @@ import { Button } from "@/components/ui/button";
 import React from "react";
 
 import db from "@repo/db/db";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Home",
+  description: "Home",
+};
 
 const page = async () => {
   const users = await db.user.findMany();
