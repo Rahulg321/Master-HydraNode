@@ -14,4 +14,7 @@ const db = globalThis.prismaGlobal ?? prismaClientSingleton();
 
 export default db;
 
+// Re-export Prisma types for use in other packages
+export * from "@prisma/client";
+
 if (process.env.NODE_ENV !== "production") globalThis.prismaGlobal = db;

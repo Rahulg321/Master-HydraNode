@@ -1,9 +1,8 @@
 import { Button } from "@/components/ui/button";
 import React from "react";
 
-import db from "@repo/db/db";
+import db, { User } from "@repo/db/db";
 import { Metadata } from "next";
-import { User } from "@prisma/client";
 
 export const metadata: Metadata = {
   title: "Home",
