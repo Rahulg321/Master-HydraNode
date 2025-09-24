@@ -3,6 +3,7 @@ import React from "react";
 
 import db from "@repo/db/db";
 import { Metadata } from "next";
+import { User } from "@prisma/client";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const page = async () => {
-  const users = await db.user.findMany();
+  const users: User[] = await db.user.findMany();
   return (
     <div>
       {users.map((user) => (
