@@ -4,7 +4,9 @@
   "type": "module",
   "private": true,
   "exports": {
-    "./db": "./index.ts"
+    "./db": "./index.ts",
+    "./queries": "./queries.ts",
+    "./types": "./types.ts"
   },
   "scripts": {
     "build": "prisma generate",

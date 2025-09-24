@@ -1,0 +1,126 @@
+import db from "./index";
+import type { Vendor, User, Exam } from "./index";
+import type { DisplayVendor } from "./types";
+
+/**
+ * Fetches a user record from the database by their ID.
+ *
+ * @param id - The ID of the user to fetch.
+ * @returns Promise that resolves to a `User` entity or `null` if not found.
+ */
+export async function getUserById(id: string): Promise<User | null> {
+  try {
+    return await db.user.findUnique({ where: { id } });
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+/**
+ * Fetches all vendor records from the database.
+ *
+ * @returns Promise that resolves to an array of `Vendor` entities. Returns an empty array on error.
+ */
+export async function getVendors(): Promise<Vendor[]> {
+  try {
+    return await db.vendor.findMany();
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
+/**
+ * Fetches all vendor records from the database that are not user vendors.
+ *
+ * @returns Promise that resolves to an array of `Vendor` entities. Returns an empty array on error.
+ */
+export async function getDisplayVendors(): Promise<DisplayVendor[]> {
+  try {
+    return await db.vendor.findMany({
+      where: {
+        isUserVendor: false,
+      },
+
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        bio: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
+/**
+ * Fetches all exam records from the database.
+ *
+ * @returns Promise that resolves to an array of `Exam` entities. Returns an empty array on error.
+ */
+export async function getExams(): Promise<Exam[]> {
+  try {
+    return await db.exam.findMany();
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
+/**
+ * Fetches all exam records from the database by vendor ID.
+ *
+ * @param vendorId - The ID of the vendor to fetch exams for.
+ * @returns Promise that resolves to an array of `Exam` entities. Returns an empty array on error.
+ */
+export async function getExamsByVendorId(vendorId: string): Promise<Exam[]> {
+  try {
+    return await db.exam.findMany({ where: { vendorId } });
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
+/**
+ * Fetches a vendor record from the database by their slug.
+ *
+ * @param slug - The slug of the vendor to fetch.
+ * @returns Promise that resolves to a `Vendor` entity or `null` if not found.
+ */
+export async function getVendorBySlug(slug: string): Promise<Vendor | null> {
+  try {
+    return await db.vendor.findUnique({ where: { slug } });
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+/**
+ * Fetches a vendor record from the database by their slug.
+ *
+ * @param slug - The slug of the vendor to fetch.
+ * @returns Promise that resolves to a `DisplayVendor` entity or `null` if not found.
+ */
+export async function getDisplayVendorBySlug(
+  slug: string
+): Promise<DisplayVendor | null> {
+  try {
+    return await db.vendor.findUnique({
+      where: { slug },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        bio: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
