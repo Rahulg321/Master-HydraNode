@@ -4,6 +4,12 @@ import { Button } from "@/components/ui/button";
 import VendorGrid from "@/components/vendor-grid";
 import { ExamTypeFilter } from "@/components/exam-type-filter";
 import { Suspense } from "react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Certification Hub",
+  description: "Find your next certification",
+};
 
 export default function HomePage() {
   return (

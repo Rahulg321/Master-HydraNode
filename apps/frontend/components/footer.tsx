@@ -35,9 +35,6 @@ const Footer = () => {
               Terms
             </a>
           </nav>
-          <div className="order-3 md:order-3 flex justify-center md:justify-end">
-            <ModeToggle />
-          </div>
         </div>
       </div>
     </footer>
