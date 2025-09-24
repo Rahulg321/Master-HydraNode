@@ -34,7 +34,7 @@ function VendorCard({ vendor }: VendorCardProps) {
         </p>
       </div>
 
-      <Link href={`/vendors/${vendor.slug}`}>
+      <Link href={`/vendors/${vendor.id}`}>
         <Button variant="outline" size="sm" className="w-full bg-transparent">
           View Certifications
         </Button>

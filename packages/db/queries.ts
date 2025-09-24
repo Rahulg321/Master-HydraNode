@@ -1,6 +1,6 @@
 import db from "./index";
-import type { Vendor, User, Exam } from "./index";
-import type { DisplayVendor } from "./types";
+import type { Vendor, User, Exam, ExamLevel } from "./index";
+import type { DisplayVendor, DisplayExam } from "./types";
 
 /**
  * Fetches a user record from the database by their ID.
@@ -101,6 +101,31 @@ export async function getVendorBySlug(slug: string): Promise<Vendor | null> {
 }
 
 /**
+ * Fetches a vendor record from the database by their uid.
+ *
+ * @param uid - The uid of the vendor to fetch.
+ * @returns Promise that resolves to a `DisplayVendor` entity or `null` if not found.
+ */
+export async function getDisplayVendorByUid(
+  uid: string
+): Promise<DisplayVendor | null> {
+  try {
+    return await db.vendor.findUnique({
+      where: { id: uid },
+      select: {
+        id: true,
+        name: true,
+        bio: true,
+        slug: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+/**
  * Fetches a vendor record from the database by their slug.
  *
  * @param slug - The slug of the vendor to fetch.
@@ -122,5 +147,24 @@ export async function getDisplayVendorBySlug(
   } catch (error) {
     console.error(error);
     return null;
+  }
+}
+
+export async function getVendorExamsByType(
+  vendorId: string,
+  type: ExamLevel
+): Promise<DisplayExam[]> {
+  try {
+    return await db.exam.findMany({
+      where: { vendorId, examLevel: type },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return [];
   }
 }

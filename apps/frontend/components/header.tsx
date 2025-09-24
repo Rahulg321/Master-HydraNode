@@ -15,7 +15,7 @@ import ModeToggle from "./mode-toggle";
 // Centralized navigation links
 const navLinks = [
   { href: "/vendors", label: "Vendors" },
-  { href: "/exams", label: "Exam Types" },
+  { href: "/exams", label: "Exams" },
   { href: "/study-guides", label: "Study Guides" },
   { href: "/resources", label: "Resources" },
 ];

@@ -4,3 +4,9 @@ export type DisplayVendor = {
   slug: string;
   bio: string | null;
 };
+
+export type DisplayExam = {
+  id: string;
+  name: string;
+  slug: string;
+};
