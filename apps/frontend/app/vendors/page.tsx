@@ -1,7 +1,20 @@
-import React from "react";
+import { Metadata } from "next";
+import React, { Suspense } from "react";
+import VendorGrid from "@/components/vendor-grid";
 
-const page = () => {
-  return <div>page</div>;
+export const metadata: Metadata = {
+  title: "Vendors",
+  description: "Vendors",
+};
+
+const page = async () => {
+  return (
+    <div className="block-space big-container">
+      <Suspense fallback={<div>Loading...</div>}>
+        <VendorGrid />
+      </Suspense>
+    </div>
+  );
 };
 
 export default page;

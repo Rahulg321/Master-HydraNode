@@ -150,6 +150,13 @@ export async function getDisplayVendorBySlug(
   }
 }
 
+/**
+ * Fetches all exam records from the database by vendor ID and type.
+ *
+ * @param vendorId - The ID of the vendor to fetch exams for.
+ * @param type - The type of exam to fetch.
+ * @returns Promise that resolves to an array of `DisplayExam` entities. Returns an empty array on error.
+ */
 export async function getVendorExamsByType(
   vendorId: string,
   type: ExamLevel
@@ -161,6 +168,74 @@ export async function getVendorExamsByType(
         id: true,
         name: true,
         slug: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
+/**
+ * Fetches an exam record from the database by their ID with questions.
+ *
+ * @param examId - The ID of the exam to fetch.
+ * @returns
+ */
+export async function getExamWithQuestionsDisplay(examId: string) {
+  try {
+    return await db.exam.findUnique({
+      where: { id: examId },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        subtitle: true,
+        coverImage: true,
+        coverVideo: true,
+        questions: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+/**
+ * Fetches an exam record from the database by their ID with metadata.
+ *
+ * @param examId
+ * @returns
+ */
+export async function getExamMetadata(examId: string) {
+  try {
+    return await db.exam.findUnique({
+      where: { id: examId },
+      select: {
+        name: true,
+        description: true,
+        subtitle: true,
+        updatedAt: true,
+        createdAt: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+/**
+ * Fetches all exam records from the database with metadata.
+ *
+ * @returns
+ */
+export async function getExamMetadataList() {
+  try {
+    return await db.exam.findMany({
+      select: {
+        id: true,
       },
     });
   } catch (error) {

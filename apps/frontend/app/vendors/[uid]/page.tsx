@@ -1,6 +1,7 @@
 import ExamTypeFilter from "@/components/exam-type-filter";
 import { ExamLevel } from "@repo/db/db";
 import { getDisplayVendorByUid, getVendorExamsByType } from "@repo/db/queries";
+import Link from "next/link";
 import React, { Suspense } from "react";
 
 export async function generateMetadata({
@@ -46,8 +47,10 @@ const page = async ({
     : ("FREE" as ExamLevel);
 
   return (
-    <div>
-      <ExamTypeFilter examType={examType} />
+    <div className="block-space big-container">
+      <Suspense>
+        <ExamTypeFilter examType={examType} />
+      </Suspense>
       <Suspense fallback={<div>Loading...</div>}>
         <FetchExams uid={uid} type={examType} />
       </Suspense>
@@ -59,13 +62,12 @@ export default page;
 
 async function FetchExams({ uid, type }: { uid: string; type: string }) {
   const exams = await getVendorExamsByType(uid, type as ExamLevel);
-  console.log(exams);
   return (
-    <div>
+    <div className="space-y-4">
       {exams.map((exam) => (
-        <div key={exam.id}>
-          <h3>{exam.name}</h3>
-        </div>
+        <Link key={exam.id} href={`/exams/${exam.id}`} className="block">
+          <h3 className="text-lg font-semibold">{exam.name}</h3>
+        </Link>
       ))}
     </div>
   );
