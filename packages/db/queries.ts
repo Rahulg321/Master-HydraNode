@@ -244,3 +244,54 @@ export async function getExamMetadataList() {
     return [];
   }
 }
+
+/**
+ * Fetches all guides for an exam.
+ *
+ * @param examSlug - The slug of the exam to fetch guides for.
+ * @returns Promise that resolves to an array of `Guide` entities. Returns an empty array on error.
+ */
+export async function getExamGuides(examSlug: string) {
+  try {
+    return await db.guide.findMany({
+      where: {
+        Exam: {
+          slug: examSlug,
+        },
+      },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        content: true,
+        createdAt: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+/**
+ * Fetches a guide record from the database by their slug.
+ *
+ * @param guideSlug - The slug of the guide to fetch.
+ * @returns Promise that resolves to a `Guide` entity or `null` if not found.
+ */
+export async function getGuideBySlug(guideSlug: string) {
+  try {
+    return await db.guide.findUnique({
+      where: { slug: guideSlug },
+      select: {
+        id: true,
+        title: true,
+        content: true,
+        createdAt: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}

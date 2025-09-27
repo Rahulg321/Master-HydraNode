@@ -370,6 +370,7 @@ model StripeWebhookEvent {
 
 model Resource {
   id        String   @id @default(cuid())
+  slug      String   @unique
   title     String
   content   String
   examId    String
@@ -380,6 +381,7 @@ model Resource {
 
 model Guide {
   id        String   @id @default(cuid())
+  slug      String   @unique
   title     String
   content   String
   createdAt DateTime @default(now())
