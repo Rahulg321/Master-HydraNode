@@ -295,3 +295,54 @@ export async function getGuideBySlug(guideSlug: string) {
     return null;
   }
 }
+
+/**
+ * Fetches all resources for an exam.
+ *
+ * @param examSlug - The slug of the exam to fetch resources for.
+ * @returns Promise that resolves to an array of `Resource` entities. Returns an empty array on error.
+ */
+export async function getExamResources(examSlug: string) {
+  try {
+    return await db.resource.findMany({
+      where: {
+        exam: {
+          slug: examSlug,
+        },
+      },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        content: true,
+        createdAt: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+/**
+ * Fetches a resource record from the database by their slug.
+ *
+ * @param resourceSlug - The slug of the resource to fetch.
+ * @returns Promise that resolves to a `Resource` entity or `null` if not found.
+ */
+export async function getResourceBySlug(resourceSlug: string) {
+  try {
+    return await db.resource.findUnique({
+      where: { slug: resourceSlug },
+      select: {
+        id: true,
+        title: true,
+        content: true,
+        createdAt: true,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
