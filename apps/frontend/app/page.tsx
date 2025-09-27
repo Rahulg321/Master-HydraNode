@@ -48,20 +48,6 @@ export default function HomePage() {
           <VendorGrid />
         </Suspense>
       </section>
-
-      {/* Exam Types Section */}
-      <section id="exams" className="container mx-auto px-6 py-16">
-        <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-foreground mb-4">
-            Exam Types
-          </h3>
-          <p className="text-muted-foreground">
-            Filter certifications by level and cost to find the right fit for
-            your experience.
-          </p>
-        </div>
-        <ExamTypeFilter />
-      </section>
     </div>
   );
 }

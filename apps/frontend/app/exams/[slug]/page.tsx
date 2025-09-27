@@ -9,19 +9,21 @@ import DisplayMcqSkeleton from "@/components/skeletons/display-mcq-skeleton";
 import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export async function generateStaticParams() {
   const exams = await getExamMetadataList();
-  return exams.map((exam) => ({ uid: exam.id }));
+  return exams.map((exam) => ({ slug: exam.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ uid: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { uid } = await params;
-  const exam = await getExamMetadata(uid);
+  const { slug } = await params;
+  const exam = await getExamMetadata(slug);
 
   if (!exam) {
     return {
@@ -36,10 +38,10 @@ export async function generateMetadata({
   };
 }
 
-const page = async ({ params }: { params: Promise<{ uid: string }> }) => {
-  const { uid } = await params;
+const page = async ({ params }: { params: Promise<{ slug: string }> }) => {
+  const { slug } = await params;
 
-  const exam = await getExamWithQuestionsDisplay(uid);
+  const exam = await getExamWithQuestionsDisplay(slug);
 
   if (!exam) {
     return (
@@ -81,6 +83,16 @@ const page = async ({ params }: { params: Promise<{ uid: string }> }) => {
                     {exam.subtitle}
                   </p>
                 )}
+              </div>
+
+              <div className="flex gap-2">
+                <Button asChild>
+                  <Link href={`/exams/${slug}/resources`}>View Resources</Link>
+                </Button>
+
+                <Button asChild>
+                  <Link href={`/exams/${slug}/guides`}>View Guide</Link>
+                </Button>
               </div>
 
               {/* Media Display */}

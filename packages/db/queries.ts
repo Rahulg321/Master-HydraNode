@@ -158,12 +158,12 @@ export async function getDisplayVendorBySlug(
  * @returns Promise that resolves to an array of `DisplayExam` entities. Returns an empty array on error.
  */
 export async function getVendorExamsByType(
-  vendorId: string,
+  vendorSlug: string,
   type: ExamLevel
 ): Promise<DisplayExam[]> {
   try {
     return await db.exam.findMany({
-      where: { vendorId, examLevel: type },
+      where: { vendor: { slug: vendorSlug }, examLevel: type },
       select: {
         id: true,
         name: true,
@@ -182,10 +182,10 @@ export async function getVendorExamsByType(
  * @param examId - The ID of the exam to fetch.
  * @returns
  */
-export async function getExamWithQuestionsDisplay(examId: string) {
+export async function getExamWithQuestionsDisplay(examSlug: string) {
   try {
     return await db.exam.findUnique({
-      where: { id: examId },
+      where: { slug: examSlug },
       select: {
         id: true,
         name: true,
@@ -208,10 +208,10 @@ export async function getExamWithQuestionsDisplay(examId: string) {
  * @param examId
  * @returns
  */
-export async function getExamMetadata(examId: string) {
+export async function getExamMetadata(examSlug: string) {
   try {
     return await db.exam.findUnique({
-      where: { id: examId },
+      where: { slug: examSlug },
       select: {
         name: true,
         description: true,
@@ -236,6 +236,7 @@ export async function getExamMetadataList() {
     return await db.exam.findMany({
       select: {
         id: true,
+        slug: true,
       },
     });
   } catch (error) {

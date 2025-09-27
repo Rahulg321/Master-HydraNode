@@ -1,16 +1,20 @@
 import ExamTypeFilter from "@/components/exam-type-filter";
 import { ExamLevel } from "@repo/db/db";
-import { getDisplayVendorByUid, getVendorExamsByType } from "@repo/db/queries";
+import {
+  getDisplayVendorBySlug,
+  getDisplayVendorByUid,
+  getVendorExamsByType,
+} from "@repo/db/queries";
 import Link from "next/link";
 import React, { Suspense } from "react";
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ uid: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { uid } = await params;
-  const vendor = await getDisplayVendorByUid(uid);
+  const { slug } = await params;
+  const vendor = await getDisplayVendorBySlug(slug);
   if (!vendor) {
     return {
       title: "Vendor not found",
@@ -27,10 +31,10 @@ const page = async ({
   params,
   searchParams,
 }: {
-  params: Promise<{ uid: string }>;
+  params: Promise<{ slug: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) => {
-  const { uid } = await params;
+  const { slug } = await params;
   const { type } = await searchParams;
 
   const enumValues: readonly ExamLevel[] = [
@@ -52,7 +56,7 @@ const page = async ({
         <ExamTypeFilter examType={examType} />
       </Suspense>
       <Suspense fallback={<div>Loading...</div>}>
-        <FetchExams uid={uid} type={examType} />
+        <FetchExams slug={slug} type={examType} />
       </Suspense>
     </div>
   );
@@ -60,12 +64,12 @@ const page = async ({
 
 export default page;
 
-async function FetchExams({ uid, type }: { uid: string; type: string }) {
-  const exams = await getVendorExamsByType(uid, type as ExamLevel);
+async function FetchExams({ slug, type }: { slug: string; type: string }) {
+  const exams = await getVendorExamsByType(slug, type as ExamLevel);
   return (
     <div className="space-y-4">
       {exams.map((exam) => (
-        <Link key={exam.id} href={`/exams/${exam.id}`} className="block">
+        <Link key={exam.id} href={`/exams/${exam.slug}`} className="block">
           <h3 className="text-lg font-semibold">{exam.name}</h3>
         </Link>
       ))}
