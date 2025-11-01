@@ -1,0 +1,367 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// command to run a docker for connecting postgres
+// docker run -d -e POSTGRES_DB=mydb -e POSTGRES_PASSWORD=testpass123 -e POSTGRES_USER=postgres -p "6500:5432" postgres
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  firstName     String?
+  lastName      String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  accounts      Account[]
+  role          UserRole  @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  profile      Profile?
+  quizSessions QuizSession[]
+
+  isTwoFactorEnabled Boolean? @default(false)
+
+  linkedinUrl String?
+  twitterUrl  String?
+
+  // one to one relation between user and two factor confirmation
+  TwoFactorConfirmation TwoFactorConfirmation?
+  Payment               Payment[]
+
+  stripeCustomerId       String?   @unique @map(name: "stripe_customer_id")
+  stripeSubscriptionId   String?   @unique @map(name: "stripe_subscription_id")
+  stripePriceId          String?   @map(name: "stripe_price_id")
+  stripeCurrentPeriodEnd DateTime? @map(name: "stripe_current_period_end")
+
+  hasLifetimeAccess     Boolean    @default(false)
+  hasActiveSubscription Boolean    @default(false)
+  Purchase              Purchase[]
+
+  trialEndsAt    DateTime?       @map(name: "trial_ends_at") // Tracks when the user's free trial ends
+  Vendor         Vendor?
+  forumQuestions ForumQuestion[]
+  votes          Vote[]
+  replies        Reply[]
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  userId                String
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount                Float
+  currency              String
+  paymentType           PaymentType
+  stripePaymentIntentId String        @unique
+  stripeInvoiceId       String? // Optional for one-time payments
+  stripeSubscriptionId  String? // Optional for subscriptions
+  status                PaymentStatus
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+}
+
+enum PaymentType {
+  ONE_TIME
+  SUBSCRIPTION
+}
+
+enum PaymentStatus {
+  SUCCEEDED
+  FAILED
+  PENDING
+}
+
+model Profile {
+  id     Int    @id @default(autoincrement())
+  bio    String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model TwoFactorConfirmation {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(references: [id], fields: [userId], onDelete: Cascade)
+
+  @@unique([userId])
+}
+
+model VerificationToken {
+  id      String   @id @default(cuid())
+  email   String
+  token   String   @unique
+  expires DateTime
+
+  @@unique([email, token])
+}
+
+model PasswordResetToken {
+  id      String   @id @default(cuid())
+  email   String
+  token   String   @unique
+  expires DateTime
+
+  @@unique([email, token])
+}
+
+model TwoFactorToken {
+  id      String   @id @default(cuid())
+  email   String
+  token   String   @unique
+  expires DateTime
+
+  @@unique([email, token])
+}
+
+// exam type means the vendor that the exams belong to
+model Vendor {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  exams     Exam[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // might be a user vendor
+  isUserVendor Boolean @default(false)
+
+  commissionRate Float?
+  bio            String?
+  Payout         Payout[]
+
+  @@index([isUserVendor])
+}
+
+model Payout {
+  id          String       @id @default(cuid())
+  vendorId    String
+  vendor      Vendor       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  amount      Float
+  currency    String
+  status      PayoutStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  processedAt DateTime?
+
+  // Possibly link to payments or purchases that composed this payout
+}
+
+enum PayoutStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+enum ExamLevel {
+  ASSOCIATE
+  PROFESSIONAL
+  EXPERT
+  FREE
+}
+
+model Tag {
+  id    String @id @default(cuid())
+  name  String @unique
+  exams Exam[]
+}
+
+// each individual exam, it can belong to a vendor
+model Exam {
+  id              String        @id @default(cuid())
+  name            String
+  slug            String        @unique
+  vendorId        String
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  timeAllowed     Int
+  price           Float         @default(0)
+  category        String?
+  stripeProductId String?
+  stripePriceId   String?
+  attempts        Int
+  vendor          Vendor        @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  examLevel       ExamLevel
+  questions       Question[]
+  QuizSession     QuizSession[]
+
+  // questions to show to the user
+  questionsToShow Int        @default(10) // Default value, can be adjusted
+  description     String? // Description of the exam
+  subtitle        String? // subtitle of the exam
+  coverImage      String? // image of the exam
+  coverVideo      String? // video of the exam
+  Purchase        Purchase[]
+  tags            Tag[]
+}
+
+model Purchase {
+  id           String   @id @default(cuid())
+  userId       String
+  examId       String
+  purchaseDate DateTime @default(now())
+  amount       Float
+  currency     String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam Exam @relation(fields: [examId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, examId]) // Ensure that a user cannot purchase the same exam multiple times
+}
+
+enum ExamModeValues {
+  PRACTICE
+  MOCK
+}
+
+model QuizSession {
+  id          String    @id @default(cuid())
+  userId      String
+  examId      String
+  examTime    Int       @default(30)
+  examMode    String    @default("PRACTICE")
+  startTime   DateTime
+  endTime     DateTime?
+  isCompleted Boolean   @default(false)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam         Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  userAttempts UserAttempt[]
+
+  // New fields to track quiz result details
+  correctAnswers   Int @default(0) // Tracks the number of correct answers
+  incorrectAnswers Int @default(0) // Tracks the number of incorrect answers
+  skippedAnswers   Int @default(0) // Tracks the number of skipped answers
+
+  questionCount Int @default(0)
+
+  passFailStatus   Boolean? // True for pass, False for fail, nullable until quiz is evaluated
+  percentageScored Float? // Stores the percentage score, nullable until quiz is completed
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UserAttempt {
+  id            String      @id @default(cuid())
+  quizSessionId String
+  questionId    String
+  userAnswer    String
+  isCorrect     Boolean?
+  skipped       Boolean?
+  quizSession   QuizSession @relation(fields: [quizSessionId], references: [id], onDelete: Cascade)
+  question      Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  order         Int         @default(0)
+  createdAt     DateTime    @default(now())
+
+  @@unique([quizSessionId, questionId])
+}
+
+model Question {
+  id                 String        @id @default(cuid())
+  question           String
+  questionType       QuestionType
+  answerOption1      String
+  explanation1       String
+  answerOption2      String
+  explanation2       String
+  answerOption3      String
+  explanation3       String
+  answerOption4      String
+  explanation4       String
+  answerOption5      String? // Nullable as there are some missing values
+  explanation5       String? // Nullable as there are some missing values
+  answerOption6      String? // Nullable as there are some missing values
+  explanation6       String? // Nullable as there are some missing values
+  correctAnswers     String // Storing as string, assuming multi-select answers are comma-separated
+  overallExplanation String
+  domain             String
+  Exam               Exam?         @relation(fields: [examId], references: [id])
+  examId             String?
+  UserAttempt        UserAttempt[]
+}
+
+enum QuestionType {
+  multiple_choice
+  multi_select
+}
+
+model ForumQuestion {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  tags      String[]
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  votes     Vote[]
+  replies   Reply[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Vote {
+  id         String        @id @default(cuid())
+  value      Int // 1 for upvote, -1 for downvote
+  userId     String
+  user       User          @relation(fields: [userId], references: [id])
+  questionId String
+  question   ForumQuestion @relation(fields: [questionId], references: [id])
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@unique([userId, questionId])
+}
+
+model Reply {
+  id         String        @id @default(cuid())
+  content    String
+  authorId   String
+  author     User          @relation(fields: [authorId], references: [id])
+  questionId String
+  question   ForumQuestion @relation(fields: [questionId], references: [id])
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+}
+
+model StripeWebhookEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
